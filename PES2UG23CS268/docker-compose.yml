@@ -1,0 +1,26 @@
+services:
+  minio:
+    image: minio/minio
+    container_name: minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin_user
+      MINIO_ROOT_PASSWORD: admin_password
+    command: server /data --console-address ":9001"
+
+  webapp:
+    build: .
+    container_name: webapp
+    ports:
+      - "5001:5000"
+    environment:
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ROOT_USER: admin_user
+      MINIO_ROOT_PASSWORD: admin_password
+    
+    tmpfs:
+      - /mnt/block_volume:size=500k
+    depends_on:
+      - minio
